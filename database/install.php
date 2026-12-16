@@ -32,7 +32,7 @@ try {
     );
     $db->exec("USE `{$c["database"]}`");
     $db->exec(file_get_contents(__DIR__ . "/schema.sql"));
-    require __DIR__ . "/upgrade-shifts.php";
+
     if ((int) $db->query("SELECT COUNT(*) FROM tai_khoan")->fetchColumn() > 0) {
         exit("Đã có tài khoản. Không ghi đè dữ liệu hiện tại.\n");
     }
@@ -42,6 +42,13 @@ try {
         );
     }
     $db->beginTransaction();
+    if ((int) $db->query("SELECT COUNT(*) FROM ca_lam")->fetchColumn() === 0) {
+        $db->exec(
+            "INSERT INTO ca_lam (ten_ca, gio_bat_dau, gio_ket_thuc)
+             VALUES ('Ca sáng', '08:00:00', '17:00:00')"
+        );
+    }
+
     $pb = $db->prepare("INSERT INTO phong_ban(ten_phong_ban,mo_ta) VALUES (?,?)");
     foreach (
         [

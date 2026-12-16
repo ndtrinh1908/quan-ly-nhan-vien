@@ -9,7 +9,7 @@ controllers/          request.php mở session và điều phối GET/POST
 models/               database.php kết nối PDO và nạp các file truy vấn
 views/                layout.php dựng khung HTML và nạp trang
 assets/               CSS và JavaScript
-database/             Cài đặt, schema và nâng cấp
+database/             Cấu trúc 6 bảng và trình cài dữ liệu mẫu
 docs/                 Tài liệu học
 ```
 
@@ -54,14 +54,13 @@ Nhân viên mở **Bảng công** để xem ca và vào/kết thúc ca. Chỉ ch
 
 Bản ghi công lưu tên ca, giờ bắt đầu/kết thúc riêng. Đổi ca hoặc sửa giờ ca chỉ áp dụng cho công mới; lịch sử giữ nguyên. Admin nhập công tự tính đúng giờ/đi muộn từ giờ vào và ca. Khi sửa công cùng nhân viên/ngày, giữ ca lịch sử; đổi nhân viên/ngày dùng ca hiện tại.
 
-Nâng cấp bản cũ bằng `C:\xampp\php\php.exe database/upgrade-shifts.php` trước khi mở web. Hồ sơ cũ chưa có ca được gán ca mặc định 08:00–17:00; công cũ giữ nguyên giờ vào/ra/trạng thái, thêm mốc ca cũ và ngày giờ thực tế. Cài mới dùng `database/install.php` như thường.
 
 
 ### Ca qua đêm
 
 Ca 22:00–08:00 kết thúc sáng hôm sau. `ngay_lam` tính theo ngày bắt đầu ca; bản ghi lưu `vao_luc` và `ra_luc` đầy đủ ngày giờ. Vào lúc 01:00 thuộc ca đêm hôm trước và được tính đi muộn. Kết thúc ca sau nửa đêm cập nhật cùng bản ghi, không tạo công mới. Khi nhập công thủ công, chọn ngày bắt đầu ca; giờ buổi sáng của ca đêm tự hiểu là hôm sau.
 
-Schema cài mới chỉ còn 6 bảng đang sử dụng và không có chức năng xin nghỉ phép. Bảng đơn nghỉ cũ (nếu có) được giữ trong CSDL nâng cấp để tránh mất dữ liệu, ứng dụng không còn đọc/ghi bảng đó.
+Chạy database/install.php để tạo 6 bảng từ database/schema.sql và thêm dữ liệu mẫu. CSDL đã có tài khoản sẽ bỏ qua bước tạo dữ liệu mẫu. Trình cài dành cho CSDL mới hoặc đã có cấu trúc hiện tại.
 
 ## Chạy trên máy trường sau khi tải từ Git
 
