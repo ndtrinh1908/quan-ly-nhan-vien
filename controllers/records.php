@@ -24,13 +24,8 @@ if ($action === "delete") {
 } else {
     $data = [];
     foreach ($fields[$page] as $field) {
-        $required = !in_array($field, [
-            "mo_ta",
-            "dia_chi",
-            "so_dien_thoai",
-            "gio_vao",
-            "gio_ra"
-        ]);
+        $required = !in_array($field, $optionalFields, true);
+        $type = $inputTypes[$field] ?? "text";
         if ($field === "mat_khau" && $id && empty($_POST[$field])) {
             continue;
         }
@@ -38,10 +33,7 @@ if ($action === "delete") {
         if ($field === "email" && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
             throw new RuntimeException("Email không hợp lệ.");
         }
-        if (
-            in_array($field, ["ngay_sinh", "ngay_vao_lam", "ngay_lam"]) &&
-            !validDate($value)
-        ) {
+        if ($type === "date" && !validDate($value)) {
             throw new RuntimeException("Ngày không hợp lệ.");
         }
         if ($field === "mat_khau") {
@@ -50,7 +42,7 @@ if ($action === "delete") {
             }
             $value = password_hash($value, PASSWORD_DEFAULT);
         }
-        if (in_array($field, ["gio_vao", "gio_ra", "gio_bat_dau", "gio_ket_thuc"])) {
+        if ($type === "time") {
             if (
                 $value !== "" &&
                 !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $value)

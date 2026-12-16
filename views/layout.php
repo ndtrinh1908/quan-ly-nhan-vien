@@ -74,10 +74,8 @@ if (!defined("WORKLY_ENTRY")) {
                 <?php if ($error): ?>
                     <div class="notice error" role="alert"><?php echo e($error); ?></div>
                 <?php endif; ?>
-                <?php if ($page === "public"): ?>
-                    <?php require __DIR__ . "/public.php"; ?>
-                <?php elseif ($page === "login"): ?>
-                    <?php require __DIR__ . "/login.php"; ?>
+                <?php if ($page === "public" || $page === "login"): ?>
+                    <?php require __DIR__ . "/guest.php"; ?>
                 <?php elseif ($page === "dashboard"): ?>
                     <?php require __DIR__ . "/dashboard.php"; ?>
                 <?php elseif ($page === "profile"): ?>

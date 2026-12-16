@@ -83,3 +83,17 @@ $lengths = [
     "ten_dang_nhap" => 60,
     "mat_khau" => 72
 ];
+
+// Quy tắc dùng chung khi hiển thị form và kiểm tra dữ liệu gửi lên.
+$optionalFields = ["mo_ta", "dia_chi", "so_dien_thoai", "gio_vao", "gio_ra"];
+$inputTypes = [
+    "email" => "email",
+    "mat_khau" => "password",
+    "ngay_sinh" => "date",
+    "ngay_vao_lam" => "date",
+    "ngay_lam" => "date",
+    "gio_vao" => "time",
+    "gio_ra" => "time",
+    "gio_bat_dau" => "time",
+    "gio_ket_thuc" => "time"
+];

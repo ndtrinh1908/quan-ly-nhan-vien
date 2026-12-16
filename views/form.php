@@ -14,15 +14,16 @@ if (!defined("WORKLY_ENTRY") && PHP_SAPI !== "cli") {
         <div class="form-grid">
             <?php foreach ($fields[$page] as $field): ?>
                 <?php
+                    $type = $inputTypes[$field] ?? "text";
                     $value = $record[$field] ?? "";
-                    $required =
-                        !in_array($field, [
-                            "mo_ta",
-                            "dia_chi",
-                            "so_dien_thoai",
-                            "gio_vao",
-                            "gio_ra"
-                        ]) && !($field === "mat_khau" && $id);
+                    $required = !in_array($field, $optionalFields, true);
+
+                    if ($type === "password") {
+                        $value = "";
+                        $required = !$id;
+                    } elseif ($type === "time") {
+                        $value = substr((string) $value, 0, 5);
+                    }
                 ?>
                 <label>
                     <?php echo e($labels[$field]); ?>
@@ -39,23 +40,6 @@ if (!defined("WORKLY_ENTRY") && PHP_SAPI !== "cli") {
                             <?php endforeach; ?>
                         </select>
                     <?php else: ?>
-                        <?php
-                            $type = "text";
-                            if ($field === "email") {
-                                $type = "email";
-                            }
-                            if ($field === "mat_khau") {
-                                $type = "password";
-                                $value = "";
-                            }
-                            if (in_array($field, ["ngay_sinh", "ngay_vao_lam", "ngay_lam"])) {
-                                $type = "date";
-                            }
-                            if (in_array($field, ["gio_vao", "gio_ra", "gio_bat_dau", "gio_ket_thuc"])) {
-                                $type = "time";
-                                $value = substr((string) $value, 0, 5);
-                            }
-                        ?>
                         <input
                             type="<?php echo $type; ?>"
                             name="<?php echo $field; ?>"

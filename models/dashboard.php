@@ -10,10 +10,13 @@ function publicDepartments()
     return query("SELECT ten_phong_ban,mo_ta FROM phong_ban ORDER BY ten_phong_ban")->fetchAll();
 }
 
-// Đếm số hồ sơ nhân viên trong phạm vi điều kiện được truyền vào.
-function employeeCount($scope)
+// ID rỗng cho phép thống kê toàn bộ hồ sơ.
+function employeeCount($employeeId)
 {
-    return query("SELECT COUNT(*) FROM nhan_vien" . $scope)->fetchColumn();
+    if ($employeeId === null) {
+        return query("SELECT COUNT(*) FROM nhan_vien")->fetchColumn();
+    }
+    return query("SELECT COUNT(*) FROM nhan_vien WHERE id=?", [$employeeId])->fetchColumn();
 }
 
 // Đếm tổng số phòng ban trong công ty.
@@ -22,33 +25,34 @@ function departmentCount()
     return query("SELECT COUNT(*) FROM phong_ban")->fetchColumn();
 }
 
-// Đếm bản ghi đã vào ca hôm nay trong phạm vi được truyền vào.
-function presentCount($attendanceScope)
+// Đếm số lượt vào ca và đi muộn trong cùng một truy vấn.
+function attendanceCounts($employeeId)
 {
-    return query(
-        "SELECT COUNT(*) FROM cham_cong WHERE vao_luc>=? AND vao_luc<?" . $attendanceScope,
-        [date("Y-m-d") . " 00:00:00", date("Y-m-d", strtotime("tomorrow")) . " 00:00:00"]
-    )->fetchColumn();
+    $sql = "SELECT COUNT(*) AS present,
+                   COUNT(CASE WHEN trang_thai = 'Đi muộn' THEN 1 END) AS late
+            FROM cham_cong
+            WHERE vao_luc >= ? AND vao_luc < ?";
+    $values = [date("Y-m-d"), date("Y-m-d", strtotime("tomorrow"))];
+
+    if ($employeeId !== null) {
+        $sql .= " AND nhan_vien_id = ?";
+        $values[] = $employeeId;
+    }
+    return query($sql, $values)->fetch();
 }
 
-// Đếm bản ghi đi muộn hôm nay trong phạm vi được truyền vào.
-function lateCount($attendanceScope)
+// Lấy tối đa 5 hồ sơ mới nhất trong phạm vi được xem.
+function recentEmployees($employeeId)
 {
-    return query(
-        "SELECT COUNT(*) FROM cham_cong WHERE vao_luc>=? AND vao_luc<? AND trang_thai='Đi muộn'" .
-            $attendanceScope,
-        [date("Y-m-d") . " 00:00:00", date("Y-m-d", strtotime("tomorrow")) . " 00:00:00"]
-    )->fetchColumn();
-}
-
-// Lấy tối đa 5 hồ sơ thêm gần đây cho admin hoặc hồ sơ của nhân viên đăng nhập.
-function recentEmployees($user)
-{
-    return query(
-        "SELECT n.ma_nhan_vien,n.ho_ten,p.ten_phong_ban FROM nhan_vien n JOIN phong_ban p ON p.id=n.phong_ban_id" .
-            (isAdmin() ? "" : " WHERE n.id=" . (int) $user["nhan_vien_id"]) .
-            " ORDER BY n.id DESC LIMIT 5"
-    )->fetchAll();
+    $sql = "SELECT n.ma_nhan_vien, n.ho_ten, p.ten_phong_ban
+            FROM nhan_vien n
+            JOIN phong_ban p ON p.id = n.phong_ban_id";
+    $values = [];
+    if ($employeeId !== null) {
+        $sql .= " WHERE n.id = ?";
+        $values[] = $employeeId;
+    }
+    return query($sql . " ORDER BY n.id DESC LIMIT 5", $values)->fetchAll();
 }
 
 // Lấy hồ sơ nhân viên đăng nhập kèm tên phòng ban và chức vụ.

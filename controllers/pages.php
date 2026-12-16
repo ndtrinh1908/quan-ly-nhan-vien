@@ -28,20 +28,20 @@ unset($_SESSION["message"], $_SESSION["error"], $_SESSION["old"]);
 if ($page === "public") {
     $departments = publicDepartments();
 } elseif ($page === "dashboard") {
-    $scope = isAdmin() ? "" : " WHERE id=" . (int) $user["nhan_vien_id"];
-    $total = employeeCount($scope);
+    // Admin xem toàn bộ, nhân viên chỉ xem dữ liệu của mình.
+    $employeeId = isAdmin() ? null : (int) $user["nhan_vien_id"];
+    $total = employeeCount($employeeId);
     $departmentCount = departmentCount();
-    $attendanceScope = isAdmin() ? "" : " AND nhan_vien_id=" . (int) $user["nhan_vien_id"];
-    $present = presentCount($attendanceScope);
-    $late = lateCount($attendanceScope);
-
-    $people = recentEmployees($user);
+    $todayCounts = attendanceCounts($employeeId);
+    $present = $todayCounts["present"];
+    $late = $todayCounts["late"];
+    $people = recentEmployees($employeeId);
 } elseif ($page === "profile") {
     $profile = employeeProfile($user);
 } elseif (isset($tables[$page])) {
     $table = $tables[$page];
-    $editing = isAdmin() && (isset($_GET["new"]) || isset($_GET["edit"]));
-    if (!isAdmin() && (isset($_GET["new"]) || isset($_GET["edit"]))) {
+    $editing = isset($_GET["new"]) || isset($_GET["edit"]);
+    if ($editing && !isAdmin()) {
         http_response_code(403);
         exit("Chỉ admin có quyền chỉnh sửa.");
     }
@@ -57,20 +57,21 @@ if ($page === "public") {
     if ($old && $editing) {
         $record = array_merge($record, $old);
     }
+    // Danh sách nhân viên và form dùng chung bộ chọn phòng ban, chức vụ.
     $options = [];
-    $options["gioi_tinh"] = ["Nam" => "Nam", "Nữ" => "Nữ", "Khác" => "Khác"];
-    $options["vai_tro"] = ["admin" => "Quản trị viên", "nhan_vien" => "Nhân viên"];
-    $statuses = ["Đúng giờ", "Đi muộn", "Nghỉ phép", "Vắng mặt"];
-    $options["trang_thai"] = array_combine($statuses, $statuses);
-    $options["phong_ban_id"] = departmentOptions();
     if ($page === "employees") {
-        $options["ca_lam_id"] = shiftOptions();
-    }
-    if ($editing || $page === "employees") {
+        $options["phong_ban_id"] = departmentOptions();
         $options["chuc_vu_id"] = positionOptions();
+        if ($editing) {
+            $options["ca_lam_id"] = shiftOptions();
+            $options["gioi_tinh"] = ["Nam" => "Nam", "Nữ" => "Nữ", "Khác" => "Khác"];
+        }
     }
-    if ($editing) {
+    if ($editing && in_array($page, ["accounts", "attendance"])) {
         $options["nhan_vien_id"] = employeeOptions();
+        $options["vai_tro"] = ["admin" => "Quản trị viên", "nhan_vien" => "Nhân viên"];
+        $statuses = ["Đúng giờ", "Đi muộn", "Nghỉ phép", "Vắng mặt"];
+        $options["trang_thai"] = array_combine($statuses, $statuses);
     }
 
     if (!$editing) {

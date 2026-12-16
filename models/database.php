@@ -32,6 +32,5 @@ function query($sql, $values = [])
 
 require __DIR__ . "/accounts.php";
 require __DIR__ . "/records.php";
-require __DIR__ . "/lists.php";
 require __DIR__ . "/attendance.php";
 require __DIR__ . "/dashboard.php";
