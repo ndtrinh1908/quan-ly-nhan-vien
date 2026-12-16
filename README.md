@@ -3,13 +3,14 @@
 Dự án giữ ba nhiệm vụ Model, Controller và View bằng các hàm PHP. Mã được chia trong các thư mục controllers, models và views, kèm CSS và JavaScript. Các hàm được gọi trực tiếp, không cần cài thư viện.
 
 ```text
-index.php             Mở session, điều phối GET/POST, chuẩn bị dữ liệu và dựng khung HTML
-config.php            Cấu hình MySQL
-controllers/          Xử lý form, quyền và nghiệp vụ qua post.php
-models/               database.php kết nối PDO và nạp các file truy vấn
-views/                Giao diện từng trang trong khung HTML của index.php
-assets/               CSS và JavaScript
-database/             Cấu trúc 6 bảng và trình cài dữ liệu mẫu
+index.php             Khởi động, phân quyền, chuẩn bị dữ liệu và dựng khung HTML
+config.php            Thông tin kết nối MySQL
+assets/               CSS và JavaScript xử lý AJAX
+controllers/          Xử lý form tài khoản, chấm công và thêm/sửa/xóa
+database/             Trình cài và cấu trúc 6 bảng MySQL
+includes/             helpers.php chứa hàm dùng chung, modules.php khai báo các mục quản lý
+models/               Kết nối và truy vấn MySQL
+views/                Giao diện từng trang
 ```
 
 

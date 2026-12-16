@@ -17,8 +17,8 @@ header("X-Frame-Options: DENY");
 
 // Model kết nối MySQL và nạp các hàm truy vấn.
 require __DIR__ . "/models/database.php";
-require __DIR__ . "/controllers/helpers.php";
-require __DIR__ . "/controllers/modules.php";
+require __DIR__ . "/includes/helpers.php";
+require __DIR__ . "/includes/modules.php";
 
 // Mỗi phiên có một mã CSRF để kiểm tra khi gửi form.
 if (empty($_SESSION["csrf"])) {
