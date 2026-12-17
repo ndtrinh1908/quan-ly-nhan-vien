@@ -1,0 +1,16 @@
+Workly HR – Windows 10/11 x64
+1. Giải nén toàn bộ ZIP vào một thư mục trên máy.
+2. Nhấp đúp Chay-Web.bat ngay bên cạnh file này. Trình duyệt tự mở.
+3. Giữ cửa sổ đen trong lúc dùng. Nếu trình duyệt không tự mở, nhập địa chỉ được in trong cửa sổ đó.
+4. Khi xong, đăng xuất rồi đóng cửa sổ máy chủ.
+
+Admin: admin / Admin@12345
+Nhân viên: nhanvien / Nhanvien@12345
+Dùng dữ liệu mẫu. Không cần internet, XAMPP hay MySQL.
+Dữ liệu nằm trong %LOCALAPPDATA%\WorklyHR, tách theo đường dẫn thư mục web.
+Nếu máy trường chặn chương trình, liên hệ giáo viên hoặc dùng máy được phép chạy.
+
+Mã nguồn ứng dụng ở web, môi trường chạy ở php.
+This product includes PHP software, freely available from <http://www.php.net/software/>.
+PHP 8.3.37 NTS x64. Xem php/license.txt và php/readme-redist-bins.txt.
+

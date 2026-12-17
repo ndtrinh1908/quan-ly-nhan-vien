@@ -1,23 +1,21 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-set "PHP=C:\xampp\php\php.exe"
-if not exist "%PHP%" set "PHP=php"
-"%PHP%" -v >nul 2>&1
-if errorlevel 1 (
-    echo Khong tim thay PHP. Kiem tra C:\xampp\php hoac PATH.
-    pause
-    exit /b 1
-)
-set "FLAGS="
-"%PHP%" -r "exit(extension_loaded('pdo_sqlite') && extension_loaded('mbstring') ? 0 : 1);"
-if errorlevel 1 set "FLAGS=-n -d extension_dir=C:\xampp\php\ext -d extension=mbstring -d extension=pdo_sqlite"
-"%PHP%" %FLAGS% -r "exit(PHP_VERSION_ID >= 80000 && extension_loaded('pdo_sqlite') && extension_loaded('mbstring') ? 0 : 1);"
-if errorlevel 1 (
-    echo Can PHP 8 voi pdo_sqlite va mbstring. Xem README.md.
-    pause
-    exit /b 1
-)
-echo Mo http://127.0.0.1:8080 trong trinh duyet. Nhan Ctrl+C de dung.
-"%PHP%" %FLAGS% -S 127.0.0.1:8080
+if not exist "php\php.exe" goto missing
+if not exist "web\index.php" goto missing
+set "PORT="
+for /f "delims=" %%P in ('php\php.exe -n port.php') do set "PORT=%%P"
+if not defined PORT goto failed
+echo Workly HR - http://127.0.0.1:%PORT%/
+echo Giu cua so nay khi dung web. Nhan Ctrl+C de dung.
+if not "%~1"=="--no-browser" start "" /b php\php.exe -n port.php %PORT%
+php\php.exe -n -d extension_dir=php/ext -d extension=mbstring -d extension=pdo_sqlite -d display_errors=0 -S 127.0.0.1:%PORT% -t web
+goto failed
+:missing
+echo Hay giai nen toan bo Workly-Portable.zip roi mo lai Chay-Web.bat o thu muc ngoai cung.
 pause
+exit /b 1
+:failed
+echo Khong khoi dong duoc. Can Windows 64-bit cho phep chay chuong trinh.
+pause
+exit /b 1
