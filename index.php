@@ -15,7 +15,7 @@ header("Cache-Control: no-store");
 header("X-Content-Type-Options: nosniff");
 header("X-Frame-Options: DENY");
 
-// Model kết nối MySQL và nạp các hàm truy vấn.
+// Model kết nối SQLite và nạp các hàm truy vấn.
 require __DIR__ . "/models/database.php";
 require __DIR__ . "/includes/helpers.php";
 require __DIR__ . "/includes/modules.php";

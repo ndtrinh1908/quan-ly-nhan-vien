@@ -1,33 +1,43 @@
-# Workly HR — bản gọn để học PHP
+# Workly HR trên máy trường — SQLite
 
-Dự án giữ ba nhiệm vụ Model, Controller và View bằng các hàm PHP. Mã được chia trong các thư mục controllers, models và views, kèm CSS và JavaScript. Các hàm được gọi trực tiếp, không cần cài thư viện.
+1. [Tải ZIP nhánh sqlite](https://github.com/ndtrinh1908/quan-ly-nhan-vien/archive/refs/heads/sqlite.zip). Giải nén vào thư mục có quyền ghi.
+2. Nhấp đúp **Chay-Web.bat** và giữ cửa sổ đang chạy. Không cần bật Apache, MySQL hay import SQL.
+3. Mở [http://127.0.0.1:8080](http://127.0.0.1:8080). Lần đầu truy cập tự tạo 6 bảng và 8 nhân viên mẫu. Nhấn Ctrl+C khi xong.
 
-```text
-index.php             Khởi động, phân quyền, chuẩn bị dữ liệu và dựng khung HTML
-config.php            Thông tin kết nối MySQL
-assets/               CSS và JavaScript xử lý AJAX
-controllers/          Xử lý form tài khoản, chấm công và thêm/sửa/xóa
-database/             Trình cài và cấu trúc 6 bảng MySQL
-includes/             helpers.php chứa hàm dùng chung, modules.php khai báo các mục quản lý
-models/               Kết nối và truy vấn MySQL
-views/                Giao diện từng trang
-```
+| Vai trò | Tên đăng nhập | Mật khẩu mẫu |
+|---|---|---|
+| Quản trị viên | admin | Admin@12345 |
+| Nhân viên | nhanvien | Nhanvien@12345 |
 
+Chỉ dùng ở máy cục bộ với dữ liệu thử. Admin mẫu là Nguyễn Đức Trình. Nhân viên mẫu là NV004. Ca mặc định 08:00–17:00 theo giờ Việt Nam. Để thử ngoài giờ này, đăng nhập admin, tạo ca phù hợp và gán cho NV004 trước khi đăng nhập nhân viên. Mỗi ngày bắt đầu ca chỉ có một bản ghi cho mỗi nhân viên.
 
+## Nếu máy trường không cho chạy BAT
 
-## Chạy
-
-1. Bật MySQL trong XAMPP.
-2. Sửa `config.php` nếu cấu hình DB khác mặc định.
-3. Mở PowerShell tại thư mục dự án. Chạy trình cài khi cài mới, rồi chạy web.
+Mở PowerShell ngay trong thư mục có index.php và dùng PHP 8 trở lên.
 
 ```powershell
-Set-Location -LiteralPath 'D:\Study\LTW\Quản Lý Nhân Viên'
-& 'C:\xampp\php\php.exe' database/install.php
-& 'C:\xampp\php\php.exe' -S localhost:8080
+& 'C:\xampp\php\php.exe' -S 127.0.0.1:8080
 ```
 
-Mở http://localhost:8080. PHP 8.0+, extension pdo_mysql/mbstring, MySQL 8.0.16+ hoặc MariaDB 10.4+. Bản đã có DB tiếp tục dùng tài khoản hiện tại. Admin mẫu `admin` / `Admin@12345`, nhân viên mẫu `nhanvien` / `Nhanvien@12345`.
+Nếu cổng bận, đổi 8080 thành 8081 trong cả lệnh và địa chỉ trình duyệt. Nếu PHP đặt ở ổ khác, sửa đường dẫn. Nếu thiếu extension trên XAMPP, có thể bật tạm bằng lệnh sau mà không cần sửa php.ini.
+
+```powershell
+& 'C:\xampp\php\php.exe' -n -d 'extension_dir=C:\xampp\php\ext' -d extension=mbstring -d extension=pdo_sqlite -S 127.0.0.1:8080
+```
+
+## Dữ liệu nằm ở đâu?
+
+SQLite lưu riêng theo tài khoản Windows và đường dẫn thư mục dự án trong `%LOCALAPPDATA%\WorklyHR`. Mở lại cùng thư mục sẽ giữ dữ liệu. Đổi vị trí thư mục có thể tạo một bản mới. Chạy lệnh sau để xem đường dẫn chính xác hoặc khởi tạo trước.
+
+```powershell
+& 'C:\xampp\php\php.exe' database/install.php
+```
+
+Không cần chép dữ liệu MySQL. Nếu mang bản SQLite đã nhập thử sang máy khác, dừng máy chủ ở cả hai máy, sao lưu trước rồi chép tệp vào đúng đường dẫn do lệnh trên in ra ở máy đích. Trên máy dùng chung, đăng xuất, dừng máy chủ và dọn đúng tệp thử của mình sau buổi báo cáo. Không đưa tệp dữ liệu lên Git.
+
+## Điểm khác với nhánh main
+
+Nhánh main vẫn dùng MySQL. Nhánh này dùng PDO SQLite, bật khóa ngoại trên từng kết nối, lưu thời điểm theo dạng YYYY-MM-DD HH:MM:SS và dùng giao dịch ghi SQLite khi cấp mã hoặc chấm công. Các tệp Model và Controller đã thay đổi số dòng so với tài liệu MySQL. Phần giao diện và JavaScript giữ nguyên.
 
 ## Chức năng
 
@@ -59,18 +69,3 @@ Bản ghi công lưu tên ca, giờ bắt đầu/kết thúc riêng. Đổi ca h
 ### Ca qua đêm
 
 Ca 22:00–08:00 kết thúc sáng hôm sau. `ngay_lam` tính theo ngày bắt đầu ca; bản ghi lưu `vao_luc` và `ra_luc` đầy đủ ngày giờ. Vào lúc 01:00 thuộc ca đêm hôm trước và được tính đi muộn. Kết thúc ca sau nửa đêm cập nhật cùng bản ghi, không tạo công mới. Khi nhập công thủ công, chọn ngày bắt đầu ca; giờ buổi sáng của ca đêm tự hiểu là hôm sau.
-
-Chạy database/install.php để tạo 6 bảng từ database/schema.sql và thêm dữ liệu mẫu. CSDL đã có tài khoản sẽ bỏ qua bước tạo dữ liệu mẫu. Trình cài dành cho CSDL mới hoặc đã có cấu trúc hiện tại.
-
-## Chạy trên máy trường sau khi tải từ Git
-
-1. Tải ZIP của repository và giải nén vào C:\xampp\htdocs\workly. Đặt index.php trực tiếp trong thư mục workly.
-2. Bật Apache và MySQL trong XAMPP.
-3. Kiểm tra config.php theo tài khoản MySQL của máy trường. Mặc định là root, mật khẩu trống, cổng 3306.
-4. Mở PowerShell tại thư mục workly rồi chạy lệnh cài:
-
-    & 'C:\xampp\php\php.exe' database/install.php
-
-5. Mở http://localhost/workly/ và đăng nhập tài khoản mẫu ở phần Chạy bên trên.
-
-Cần PHP 8.0+ với pdo_mysql và mbstring, MariaDB 10.4+ hoặc MySQL 8.0.16+. Cài mới tạo dữ liệu mẫu. Muốn sử dụng hồ sơ hiện tại, xuất CSDL bằng phpMyAdmin trên máy cũ rồi nhập trên máy trường. Git lưu code và schema, dữ liệu đang chạy được lưu riêng trong MySQL.

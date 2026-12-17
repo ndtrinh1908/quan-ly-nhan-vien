@@ -49,6 +49,9 @@ if ($action === "delete") {
             ) {
                 throw new RuntimeException("Giờ không hợp lệ.");
             }
+            if (strlen($value) === 5) {
+                $value .= ":00";
+            }
             if ($value === "") {
                 $value = null;
             }
@@ -106,11 +109,6 @@ if ($action === "delete") {
         $data["ten_ca"] = $shift["ten_ca"];
         $data["ca_bat_dau"] = $shift["gio_bat_dau"];
         $data["ca_ket_thuc"] = $shift["gio_ket_thuc"];
-        foreach (["gio_vao", "gio_ra"] as $field) {
-            if ($data[$field] && strlen($data[$field]) === 5) {
-                $data[$field] .= ":00";
-            }
-        }
         $moments = attendanceMoments(
             $data["ngay_lam"],
             $shift,
@@ -140,24 +138,16 @@ if ($action === "delete") {
         $values[] = $id;
         updateRecord($table, $parts, $values);
     } else {
-        // Giữ cấp mã NV theo số thứ tự khi hai người thêm gần cùng lúc.
-        $lock = false;
-        try {
-            if ($page === "employees") {
-                $lock = (int) lockEmployeeCode() === 1;
-                if (!$lock) {
-                    throw new RuntimeException("Đang cấp mã nhân viên. Hãy thử lại.");
-                }
-                $last = (int) lastEmployeeCode();
-                $data["ma_nhan_vien"] = sprintf("NV%03d", $last + 1);
-            }
-            $columns = implode(",", array_keys($data));
-            $marks = implode(",", array_fill(0, count($data), "?"));
-            insertRecord($table, $columns, $marks, $data);
-        } finally {
-            if ($lock) {
-                unlockEmployeeCode();
-            }
+        if ($page === "employees") {
+            beginWrite();
+            $last = (int) lastEmployeeCode();
+            $data["ma_nhan_vien"] = sprintf("NV%03d", $last + 1);
+        }
+        $columns = implode(",", array_keys($data));
+        $marks = implode(",", array_fill(0, count($data), "?"));
+        insertRecord($table, $columns, $marks, $data);
+        if ($page === "employees") {
+            $db->commit();
         }
     }
 }

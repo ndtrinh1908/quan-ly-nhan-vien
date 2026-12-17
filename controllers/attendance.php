@@ -8,8 +8,7 @@ if (isAdmin()) {
     throw new RuntimeException("Admin quản lý bảng công trong danh sách.");
 }
 $employeeId = $user["nhan_vien_id"];
-$db->beginTransaction();
-lockEmployee($employeeId);
+beginWrite();
 if (($_POST["direction"] ?? "") === "in") {
     clockIn($employeeId);
 } else {

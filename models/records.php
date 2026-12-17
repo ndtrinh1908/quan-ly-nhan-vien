@@ -22,17 +22,14 @@ function updateRecord($table, $parts, $values)
     return query("UPDATE $table SET " . implode(",", $parts) . " WHERE id=?", $values);
 }
 
-// Xin khóa dùng chung của MySQL để tránh hai yêu cầu cấp mã nhân viên cùng lúc.
-function lockEmployeeCode()
-{
-    return query("SELECT GET_LOCK('workly_employee_code',5)")->fetchColumn();
-}
-
 // Lấy phần số lớn nhất trong các mã NV hiện có, trả 0 nếu chưa có mã.
 function lastEmployeeCode()
 {
-    return query("SELECT COALESCE(MAX(CAST(SUBSTRING(ma_nhan_vien,3) AS UNSIGNED)),0)
-                                          FROM nhan_vien WHERE ma_nhan_vien REGEXP '^NV[0-9]+$'")->fetchColumn();
+    return query(
+        "SELECT COALESCE(MAX(CAST(substr(ma_nhan_vien,3) AS INTEGER)),0)
+         FROM nhan_vien WHERE ma_nhan_vien GLOB 'NV[0-9]*'
+         AND substr(ma_nhan_vien,3) NOT GLOB '*[^0-9]*'"
+    )->fetchColumn();
 }
 
 // Thêm một bản ghi vào bảng với các cột và dữ liệu được truyền vào.
@@ -40,13 +37,6 @@ function insertRecord($table, $columns, $marks, $data)
 {
     return query("INSERT INTO $table ($columns) VALUES ($marks)", array_values($data));
 }
-
-// Nhả khóa cấp mã nhân viên sau khi xử lý xong.
-function unlockEmployeeCode()
-{
-    return query("SELECT RELEASE_LOCK('workly_employee_code')");
-}
-
 
 // Lấy toàn bộ thông tin một bản ghi theo tên bảng và ID để hiển thị form sửa.
 function findRecord($table, $id)
@@ -73,10 +63,10 @@ function getRecords($page, $table, $fields, $user, $filters)
         $from =
             "nhan_vien n JOIN phong_ban p ON p.id=n.phong_ban_id JOIN chuc_vu c ON c.id=n.chuc_vu_id LEFT JOIN ca_lam s ON s.id=n.ca_lam_id";
         $columns =
-            "n.id,n.ma_nhan_vien,n.ho_ten,n.email,p.ten_phong_ban,c.ten_chuc_vu,CONCAT(s.ten_ca,' · ',TIME_FORMAT(s.gio_bat_dau,'%H:%i'),'–',TIME_FORMAT(s.gio_ket_thuc,'%H:%i'),IF(s.gio_ket_thuc<s.gio_bat_dau,' (hôm sau)','')) AS ca_lam";
+            "n.id,n.ma_nhan_vien,n.ho_ten,n.email,p.ten_phong_ban,c.ten_chuc_vu,s.ten_ca || ' · ' || substr(s.gio_bat_dau,1,5) || '–' || substr(s.gio_ket_thuc,1,5) || CASE WHEN s.gio_ket_thuc<s.gio_bat_dau THEN ' (hôm sau)' ELSE '' END AS ca_lam";
         $visible = ["ma_nhan_vien", "ho_ten", "email", "ten_phong_ban", "ten_chuc_vu", "ca_lam"];
         if ($q !== "") {
-            $where[] = "(n.ho_ten LIKE ? OR n.ma_nhan_vien LIKE ? OR n.email LIKE ?)";
+            $where[] = "(viet(n.ho_ten) LIKE viet(?) OR viet(n.ma_nhan_vien) LIKE viet(?) OR viet(n.email) LIKE viet(?))";
             $values = ["%" . $q . "%", "%" . $q . "%", "%" . $q . "%"];
         }
         if ($department) {
@@ -95,13 +85,13 @@ function getRecords($page, $table, $fields, $user, $filters)
     } elseif ($page === "attendance") {
         $from = "cham_cong a JOIN nhan_vien n ON n.id=a.nhan_vien_id";
         $columns =
-            "a.id,n.ho_ten,a.ngay_lam,a.vao_luc,a.ra_luc,a.trang_thai,CONCAT(a.ten_ca,' · ',TIME_FORMAT(a.ca_bat_dau,'%H:%i'),'–',TIME_FORMAT(a.ca_ket_thuc,'%H:%i'),IF(a.ca_ket_thuc<a.ca_bat_dau,' (hôm sau)','')) AS ca_lam";
+            "a.id,n.ho_ten,a.ngay_lam,a.vao_luc,a.ra_luc,a.trang_thai,a.ten_ca || ' · ' || substr(a.ca_bat_dau,1,5) || '–' || substr(a.ca_ket_thuc,1,5) || CASE WHEN a.ca_ket_thuc<a.ca_bat_dau THEN ' (hôm sau)' ELSE '' END AS ca_lam";
         $visible = ["ho_ten", "ngay_lam", "ca_lam", "vao_luc", "ra_luc", "trang_thai"];
         $start = $month . "-01";
         $where[] = "a.ngay_lam>=? AND a.ngay_lam<?";
         $values = [$start, date("Y-m-d", strtotime($start . " +1 month"))];
         if ($q !== "") {
-            $where[] = "(n.ho_ten LIKE ? OR n.ma_nhan_vien LIKE ?)";
+            $where[] = "(viet(n.ho_ten) LIKE viet(?) OR viet(n.ma_nhan_vien) LIKE viet(?))";
             $values[] = "%" . $q . "%";
             $values[] = "%" . $q . "%";
         }
@@ -115,7 +105,7 @@ function getRecords($page, $table, $fields, $user, $filters)
         $columns = "t.id,t.ten_dang_nhap,n.ho_ten,t.vai_tro";
         $visible = ["ten_dang_nhap", "ho_ten", "vai_tro"];
         if ($q !== "") {
-            $where[] = "(t.ten_dang_nhap LIKE ? OR n.ho_ten LIKE ?)";
+            $where[] = "(viet(t.ten_dang_nhap) LIKE viet(?) OR viet(n.ho_ten) LIKE viet(?))";
             $values = ["%" . $q . "%", "%" . $q . "%"];
         }
         $order = "t.id DESC";
@@ -124,7 +114,7 @@ function getRecords($page, $table, $fields, $user, $filters)
         $columns = "*";
         $visible = $fields[$page];
         if ($q !== "") {
-            $where[] = $visible[0] . " LIKE ?";
+            $where[] = "viet(" . $visible[0] . ") LIKE viet(?)";
             $values = ["%" . $q . "%"];
         }
         $order = "id DESC";
@@ -190,7 +180,7 @@ function positionOptions()
 function employeeOptions()
 {
     return query(
-        "SELECT id,CONCAT(ma_nhan_vien,' — ',ho_ten) FROM nhan_vien ORDER BY ho_ten"
+        "SELECT id,ma_nhan_vien || ' — ' || ho_ten FROM nhan_vien ORDER BY ho_ten"
     )->fetchAll(PDO::FETCH_KEY_PAIR);
 }
 
@@ -198,6 +188,6 @@ function employeeOptions()
 function shiftOptions()
 {
     return query(
-        "SELECT id,CONCAT(ten_ca,' · ',TIME_FORMAT(gio_bat_dau,'%H:%i'),'–',TIME_FORMAT(gio_ket_thuc,'%H:%i'),IF(gio_ket_thuc<gio_bat_dau,' (hôm sau)','')) FROM ca_lam ORDER BY gio_bat_dau,ten_ca"
+        "SELECT id,ten_ca || ' · ' || substr(gio_bat_dau,1,5) || '–' || substr(gio_ket_thuc,1,5) || CASE WHEN gio_ket_thuc<gio_bat_dau THEN ' (hôm sau)' ELSE '' END FROM ca_lam ORDER BY gio_bat_dau,ten_ca"
     )->fetchAll(PDO::FETCH_KEY_PAIR);
 }

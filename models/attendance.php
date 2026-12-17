@@ -4,18 +4,11 @@ if (!defined("WORKLY_ENTRY") && PHP_SAPI !== "cli") {
     exit;
 }
 
-// Khóa dòng nhân viên trong giao dịch để tránh xử lý đồng thời bị xung đột.
-function lockEmployee($employeeId)
-{
-    return query("SELECT id FROM nhan_vien WHERE id=? FOR UPDATE", [$employeeId])->fetchColumn();
-}
-
-// Lấy ca được gán cho nhân viên; khóa dòng trong giao dịch khi bắt đầu chấm công.
-function employeeShift($employeeId, $lock = false)
+// Lấy ca được gán cho nhân viên.
+function employeeShift($employeeId)
 {
     return query(
-        "SELECT c.* FROM nhan_vien n JOIN ca_lam c ON c.id=n.ca_lam_id WHERE n.id=?" .
-            ($lock ? " FOR UPDATE" : ""),
+        "SELECT c.* FROM nhan_vien n JOIN ca_lam c ON c.id=n.ca_lam_id WHERE n.id=?",
         [$employeeId]
     )->fetch();
 }
@@ -70,7 +63,7 @@ function clockIn($employeeId, $now = null)
     if (openAttendance($employeeId)) {
         throw new RuntimeException("Bạn còn ca chưa kết thúc. Hãy kết thúc ca trước.");
     }
-    $shift = employeeShift($employeeId, true);
+    $shift = employeeShift($employeeId);
     if (!$shift) {
         throw new RuntimeException("Bạn chưa được gán ca làm. Liên hệ quản trị viên.");
     }

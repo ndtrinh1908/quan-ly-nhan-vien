@@ -59,7 +59,7 @@ function recentEmployees($employeeId)
 function employeeProfile($user)
 {
     return query(
-        "SELECT n.*,p.ten_phong_ban,c.ten_chuc_vu,CONCAT(s.ten_ca,' · ',TIME_FORMAT(s.gio_bat_dau,'%H:%i'),'–',TIME_FORMAT(s.gio_ket_thuc,'%H:%i'),IF(s.gio_ket_thuc<s.gio_bat_dau,' (hôm sau)','')) AS ca_lam FROM nhan_vien n JOIN phong_ban p ON p.id=n.phong_ban_id JOIN chuc_vu c ON c.id=n.chuc_vu_id LEFT JOIN ca_lam s ON s.id=n.ca_lam_id WHERE n.id=?",
+        "SELECT n.*,p.ten_phong_ban,c.ten_chuc_vu,s.ten_ca || ' · ' || substr(s.gio_bat_dau,1,5) || '–' || substr(s.gio_ket_thuc,1,5) || CASE WHEN s.gio_ket_thuc<s.gio_bat_dau THEN ' (hôm sau)' ELSE '' END AS ca_lam FROM nhan_vien n JOIN phong_ban p ON p.id=n.phong_ban_id JOIN chuc_vu c ON c.id=n.chuc_vu_id LEFT JOIN ca_lam s ON s.id=n.ca_lam_id WHERE n.id=?",
         [$user["nhan_vien_id"]]
     )->fetch();
 }
